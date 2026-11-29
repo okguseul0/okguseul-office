@@ -1,5 +1,5 @@
 /* 옥구슬 비서실 - service worker */
-const CACHE = 'okguseul-office-v7';
+const CACHE = 'okguseul-office-v8';
 const ASSETS = [
   './',
   './index.html',
