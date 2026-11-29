@@ -737,9 +737,9 @@
     <div class="card">
       <div class="card-head">
         <span class="card-title">✍️ 삼삼엠투 후기 대댓글 작업</span>
-        <span class="badge amber">로그인 대기</span>
+        <span class="badge green">완료</span>
       </div>
-      <p class="card-desc">저장 비밀번호 불일치로 재입력 또는 비밀번호 찾기 선택 대기 중 (작성 후 승인 받고 등록).</p>
+      <p class="card-desc">후기 82건 전량 답글 등록 완료(최근 후기부터 순차 게시).</p>
     </div>
   </section>
 
@@ -843,12 +843,12 @@
     },
     meeting: {
       title: "🏛️ 대회의실 · 주요 안건",
-      sub: "확인 대기 4건",
+      sub: "확인 대기 3건",
       items: [
         "스테이 어보드 에어비앤비 사업자등록번호 확인 (채널 매니저 요청)",
         "비대면 체크인 업체 미팅 후속 안내 및 도어락 협력사 4곳 검토",
         "아고다 2027년 평일 요금 인상 여부 확인",
-        "삼삼엠투 후기 대댓글 로그인 확인"
+        "삼삼엠투 후기 답글 82건 등록 완료 (11/29)"
       ]
     },
     stay: {
@@ -1007,7 +1007,9 @@
     { id: "r2300", time: "23:00", text: "매일 밤 총 지출내역 정리" }
   ];
   const BASE_TASKS = [
-    { id: "t1", text: "삼삼엠투 후기 답글 82건 순차 등록", tag: "진행 중" },
+    { id: "t0a", text: "가습기 꺼내놓기", tag: "집안일" },
+    { id: "t0b", text: "양말 당근드림하기", tag: "집안일" },
+    { id: "t1", text: "삼삼엠투 후기 답글 82건 등록", tag: "완료", done: true },
     { id: "t2", text: "클래스101 정산 출금 신청", tag: "마감 임박" },
     { id: "t3", text: "아고다 석촌 게스트 문의 답장 방향 확인" },
     { id: "t4", text: "홍대 뷰스테이 보정본 메일 첨부 재전달 확인" },
@@ -1053,12 +1055,21 @@
   const todoRemain = document.getElementById("todoRemain");
   const issueBadge = document.getElementById("issueBadge");
 
+  function isDone(kind, item) {
+    const key = kind + ":" + item.id;
+    if (Object.prototype.hasOwnProperty.call(todoState.done, key)) return !!todoState.done[key];
+    return item.done === true;
+  }
+
   function todoRow(item, kind) {
-    const done = !!todoState.done[kind + ":" + item.id];
+    const done = isDone(kind, item);
     const tags = [];
     if (item.time) tags.push('<span class="todo-time">' + esc(item.time) + "</span>");
     if (kind === "routine") tags.push('<span class="todo-tag auto">자동 루틴</span>');
-    if (item.tag) tags.push('<span class="todo-tag prog">' + esc(item.tag) + "</span>");
+    if (item.tag) {
+      const tagCls = item.tag === "완료" ? "auto" : "prog";
+      tags.push('<span class="todo-tag ' + tagCls + '">' + esc(item.tag) + "</span>");
+    }
     const del = kind === "custom"
       ? '<button class="todo-del" data-del="' + item.id + '" aria-label="삭제">✕</button>'
       : "";
@@ -1085,12 +1096,13 @@
       todoState.custom.map(c => todoRow({ id: c.id, text: c.text }, "custom")).join("");
 
     const total = ROUTINES.length + BASE_TASKS.length + todoState.custom.length;
-    const doneCount = ROUTINES.filter(r => todoState.done["routine:" + r.id]).length
-      + BASE_TASKS.filter(t => todoState.done["base:" + t.id]).length
-      + todoState.custom.filter(c => todoState.done["custom:" + c.id]).length;
+    const doneCount = ROUTINES.filter(r => isDone("routine", r)).length
+      + BASE_TASKS.filter(t => isDone("base", t)).length
+      + todoState.custom.filter(c => isDone("custom", c)).length;
     const pct = total ? Math.round((doneCount / total) * 100) : 0;
 
-    issueBadge.textContent = (BASE_TASKS.length + todoState.custom.length) + "건";
+    issueBadge.textContent = (BASE_TASKS.filter(t => !isDone("base", t)).length
+      + todoState.custom.filter(c => !isDone("custom", c)).length) + "건";
     todoSummary.textContent = "완료 " + doneCount + " / 전체 " + total + " · 체크할 때마다 진행률이 올라가요";
     todoRemain.textContent = doneCount === total && total > 0 ? "오늘 할 일 모두 완료 🎉" : "남은 일 " + (total - doneCount) + "건";
     todoPct.textContent = pct + "%";
@@ -1102,8 +1114,11 @@
     const toggle = e.target.closest("[data-toggle]");
     if (toggle) {
       const parts = toggle.dataset.toggle.split("|");
-      const key = parts[0] + ":" + parts[1];
-      todoState.done[key] = !todoState.done[key];
+      const kind = parts[0], id = parts[1];
+      const key = kind + ":" + id;
+      const pool = kind === "routine" ? ROUTINES : kind === "base" ? BASE_TASKS : todoState.custom;
+      const target = pool.find(x => x.id === id) || {};
+      todoState.done[key] = !isDone(kind, target);
       writeTodo();
       renderTodo();
       return;
