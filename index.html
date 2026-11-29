@@ -154,7 +154,7 @@
   /* Nav Tabs */
   .tabs {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 6px;
     margin-bottom: 14px;
   }
@@ -470,6 +470,105 @@
   }
   .modal-list li { margin-bottom: 8px; }
 
+  /* 오늘의 할 일 */
+  .progress-track {
+    width: 100%;
+    height: 16px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #1F9D55, #4EC17C);
+    border-radius: 999px;
+    transition: width .25s ease;
+  }
+  .progress-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    margin-top: 7px;
+    font-size: var(--fs-kpi-sub);
+    font-weight: 800;
+    color: var(--wood-dark);
+  }
+  .todo-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .todo-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    background: #FBF5EC;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 10px 11px;
+  }
+  .todo-item.done { background: #F1F7F2; border-color: #CFE6D6; }
+  .todo-toggle {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+    text-align: left;
+    color: var(--text);
+    font-family: inherit;
+    font-size: var(--fs-memo);
+    line-height: 1.35;
+    cursor: pointer;
+  }
+  .todo-box { flex: 0 0 auto; font-size: 19px; line-height: 1.2; }
+  .todo-body { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .todo-text { word-break: keep-all; overflow-wrap: anywhere; }
+  .todo-item.done .todo-text { text-decoration: line-through; color: var(--muted); }
+  .todo-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+  .todo-time {
+    font-size: var(--fs-badge);
+    font-weight: 800;
+    color: var(--wood-dark);
+    background: var(--surface-2);
+    border-radius: 999px;
+    padding: 2px 9px;
+    white-space: nowrap;
+  }
+  .todo-tag {
+    font-size: var(--fs-badge);
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 2px 9px;
+    white-space: nowrap;
+  }
+  .todo-tag.auto { background: var(--green-bg); color: var(--green); }
+  .todo-tag.prog { background: var(--amber-bg); color: var(--amber); }
+  .todo-del {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 999px;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .todo-form { margin-top: 12px; margin-bottom: 0; }
+
   /* Responsive */
   @media (max-width: 600px) {
     .app { padding: 10px 8px 32px; }
@@ -479,6 +578,7 @@
     .banner { padding: 13px 14px; }
     .card { padding: 13px 13px; }
     .modal { max-width: 100%; }
+    .todo-item { padding: 10px 9px; }
     /* 모바일 배지 위치: 360~390px에서 겹침 0 */
     .pin[data-part="meeting"] { left: 16%; top: 34%; }
     .pin[data-part="stay"] { left: 36%; top: 49%; }
@@ -486,6 +586,11 @@
     .pin[data-part="ledger"] { left: 19%; top: 66%; }
     .pin[data-part="family"] { left: 49%; top: 66%; }
     .pin[data-part="schedule"] { left: 79%; top: 66%; }
+  }
+  /* 태블릿·좁은 화면: 탭 6개를 3열 2줄로 정리 (겹침·넘침 없이) */
+  @media (max-width: 700px) {
+    .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+    .tab-btn { padding: 9px 4px; }
   }
   /* 360~380px 아주 좁은 폰: 헤더 부제·탭 이름이 두 줄로 깨지지 않게 */
   @media (max-width: 380px) {
@@ -522,6 +627,7 @@
 
   <nav class="tabs">
     <button class="tab-btn active" data-tab="office"><span class="ico">🗺️</span>오피스 맵</button>
+    <button class="tab-btn" data-tab="todo"><span class="ico">✅</span>오늘의 할 일</button>
     <button class="tab-btn" data-tab="meeting"><span class="ico">💬</span>회의실</button>
     <button class="tab-btn" data-tab="work"><span class="ico">📋</span>작업실</button>
     <button class="tab-btn" data-tab="status"><span class="ico">📊</span>비서현황</button>
@@ -559,7 +665,48 @@
     </div>
   </section>
 
-  <!-- 2. 회의실 -->
+  <!-- 2. 오늘의 할 일 -->
+  <section id="tab-todo" class="panel">
+    <div class="banner">
+      <div class="banner-tag">✅ 오늘의 할 일</div>
+      <h2 id="todoDateTitle">오늘</h2>
+      <p id="todoSummary">완료 0 / 전체 0 · 체크할 때마다 진행률이 올라가요</p>
+      <div class="progress-track"><div id="todoProgressBar" class="progress-fill"></div></div>
+      <div class="progress-meta">
+        <span id="todoRemain">남은 일 0건</span>
+        <span id="todoProgressPct">0%</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="todoResetBtn" class="ctrl-pill">🔄 오늘 초기화</button>
+      <div class="ctrl-pill">🗓️ 매일 자동 리셋</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">⏰ 매일 도는 정기 업무</span>
+        <span class="badge green">지니 자동 루틴</span>
+      </div>
+      <p class="card-desc">정해진 시각에 지니가 도는 루틴이에요. 끝난 항목은 눌러서 체크해 두세요. 날짜가 바뀌면 자동으로 다시 비워져요.</p>
+      <div id="routineList" class="todo-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">📌 오늘의 주요 할 일 · 확인 안건</span>
+        <span id="issueBadge" class="badge amber">0건</span>
+      </div>
+      <p class="card-desc">진행·대기 중인 안건이에요. 직접 추가한 항목은 ✕로 지울 수 있어요.</p>
+      <div id="issueList" class="todo-list"></div>
+      <form id="todoForm" class="memo-form todo-form">
+        <input id="todoInput" class="memo-input" type="text" placeholder="오늘 할 일을 추가하세요" aria-label="오늘 할 일 추가" />
+        <button class="memo-btn" type="submit">＋ 추가</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 3. 회의실 -->
   <section id="tab-meeting" class="panel">
     <div class="banner">
       <div class="banner-tag">🏛️ 대회의실 · 결정 대기</div>
@@ -596,7 +743,7 @@
     </div>
   </section>
 
-  <!-- 3. 작업실 -->
+  <!-- 4. 작업실 -->
   <section id="tab-work" class="panel">
     <div class="banner">
       <div class="banner-tag">📋 작업실 · 자동 가동 스케줄</div>
@@ -621,7 +768,7 @@
     </div>
   </section>
 
-  <!-- 4. 비서현황 -->
+  <!-- 5. 비서현황 -->
   <section id="tab-status" class="panel">
     <div class="banner">
       <div class="banner-tag">📊 비서현황 · 2026-11-27 기준</div>
@@ -656,7 +803,7 @@
     </div>
   </section>
 
-  <!-- 5. 메모 -->
+  <!-- 6. 메모 -->
   <section id="tab-memo" class="panel">
     <div class="banner">
       <div class="banner-tag">📝 대표님 빠른 메모</div>
@@ -767,6 +914,7 @@
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       btn.classList.add("active");
       document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      if (btn.dataset.tab === "todo") renderTodo();
     });
   });
 
@@ -846,6 +994,151 @@
     renderMemos();
   });
   renderMemos();
+
+  // ===== 오늘의 할 일 (날짜별 localStorage · 매일 자동 리셋) =====
+  const TODO_PREFIX = "okguseul_office_todo_v1_";
+  const ROUTINES = [
+    { id: "r0628", time: "06:28", text: "아침 브리핑 · 메일·일정 스캔" },
+    { id: "r5min", time: "상시 5분", text: "아고다 예약·메시지 실시간 응대" },
+    { id: "r1440", time: "14:40", text: "벤디트 연박 선배정 및 공실 전환" },
+    { id: "r1500", time: "15:00", text: "벤디트 미배정 객실 확인" },
+    { id: "r2130", time: "21:30", text: "삼성카드 이용내역 정리" },
+    { id: "r2245", time: "22:45", text: "쿠팡 구매내역 가계부 분류" },
+    { id: "r2300", time: "23:00", text: "매일 밤 총 지출내역 정리" }
+  ];
+  const BASE_TASKS = [
+    { id: "t1", text: "삼삼엠투 후기 답글 82건 순차 등록", tag: "진행 중" },
+    { id: "t2", text: "클래스101 정산 출금 신청", tag: "마감 임박" },
+    { id: "t3", text: "아고다 석촌 게스트 문의 답장 방향 확인" },
+    { id: "t4", text: "홍대 뷰스테이 보정본 메일 첨부 재전달 확인" },
+    { id: "t5", text: "스테이 어보드 TL린칸 송신·사업자번호 확인" },
+    { id: "t6", text: "에어비앤비 석촌 후기 3건 등록" }
+  ];
+  const WEEKDAY = ["일", "월", "화", "수", "목", "금", "토"];
+  const pad2 = n => String(n).padStart(2, "0");
+
+  function todayStamp() {
+    const d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+  function todayLabel() {
+    const d = new Date();
+    return d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + WEEKDAY[d.getDay()] + ")";
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  let todoDate = todayStamp();
+  let todoState = readTodo(todoDate);
+
+  function readTodo(stamp) {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(TODO_PREFIX + stamp) || "null"); } catch (e) {}
+    return {
+      done: (saved && saved.done) || {},
+      custom: (saved && Array.isArray(saved.custom)) ? saved.custom : []
+    };
+  }
+  function writeTodo() {
+    try { localStorage.setItem(TODO_PREFIX + todoDate, JSON.stringify(todoState)); } catch (e) {}
+  }
+
+  const routineListEl = document.getElementById("routineList");
+  const issueListEl = document.getElementById("issueList");
+  const todoDateTitle = document.getElementById("todoDateTitle");
+  const todoSummary = document.getElementById("todoSummary");
+  const todoBar = document.getElementById("todoProgressBar");
+  const todoPct = document.getElementById("todoProgressPct");
+  const todoRemain = document.getElementById("todoRemain");
+  const issueBadge = document.getElementById("issueBadge");
+
+  function todoRow(item, kind) {
+    const done = !!todoState.done[kind + ":" + item.id];
+    const tags = [];
+    if (item.time) tags.push('<span class="todo-time">' + esc(item.time) + "</span>");
+    if (kind === "routine") tags.push('<span class="todo-tag auto">자동 루틴</span>');
+    if (item.tag) tags.push('<span class="todo-tag prog">' + esc(item.tag) + "</span>");
+    const del = kind === "custom"
+      ? '<button class="todo-del" data-del="' + item.id + '" aria-label="삭제">✕</button>'
+      : "";
+    return '<div class="todo-item' + (done ? " done" : "") + '">' +
+      '<button class="todo-toggle" role="checkbox" aria-checked="' + (done ? "true" : "false") + '" data-toggle="' + kind + "|" + item.id + '">' +
+        '<span class="todo-box">' + (done ? "☑️" : "⬜") + "</span>" +
+        '<span class="todo-body">' +
+          '<span class="todo-text">' + esc(item.text) + "</span>" +
+          (tags.length ? '<span class="todo-meta">' + tags.join("") + "</span>" : "") +
+        "</span>" +
+      "</button>" + del +
+    "</div>";
+  }
+
+  function renderTodo() {
+    const stamp = todayStamp();
+    if (stamp !== todoDate) {
+      todoDate = stamp;
+      todoState = readTodo(todoDate);
+    }
+    todoDateTitle.textContent = todayLabel();
+    routineListEl.innerHTML = ROUTINES.map(r => todoRow(r, "routine")).join("");
+    issueListEl.innerHTML = BASE_TASKS.map(t => todoRow(t, "base")).join("") +
+      todoState.custom.map(c => todoRow({ id: c.id, text: c.text }, "custom")).join("");
+
+    const total = ROUTINES.length + BASE_TASKS.length + todoState.custom.length;
+    const doneCount = ROUTINES.filter(r => todoState.done["routine:" + r.id]).length
+      + BASE_TASKS.filter(t => todoState.done["base:" + t.id]).length
+      + todoState.custom.filter(c => todoState.done["custom:" + c.id]).length;
+    const pct = total ? Math.round((doneCount / total) * 100) : 0;
+
+    issueBadge.textContent = (BASE_TASKS.length + todoState.custom.length) + "건";
+    todoSummary.textContent = "완료 " + doneCount + " / 전체 " + total + " · 체크할 때마다 진행률이 올라가요";
+    todoRemain.textContent = doneCount === total && total > 0 ? "오늘 할 일 모두 완료 🎉" : "남은 일 " + (total - doneCount) + "건";
+    todoPct.textContent = pct + "%";
+    todoBar.style.width = pct + "%";
+  }
+
+  const todoPanel = document.getElementById("tab-todo");
+  todoPanel.addEventListener("click", e => {
+    const toggle = e.target.closest("[data-toggle]");
+    if (toggle) {
+      const parts = toggle.dataset.toggle.split("|");
+      const key = parts[0] + ":" + parts[1];
+      todoState.done[key] = !todoState.done[key];
+      writeTodo();
+      renderTodo();
+      return;
+    }
+    const del = e.target.closest("[data-del]");
+    if (del) {
+      todoState.custom = todoState.custom.filter(c => c.id !== del.dataset.del);
+      delete todoState.done["custom:" + del.dataset.del];
+      writeTodo();
+      renderTodo();
+    }
+  });
+
+  document.getElementById("todoForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const input = document.getElementById("todoInput");
+    const v = input.value.trim();
+    if (!v) return;
+    todoState.custom.push({ id: "c" + Date.now().toString(36), text: v });
+    input.value = "";
+    writeTodo();
+    renderTodo();
+  });
+
+  document.getElementById("todoResetBtn").addEventListener("click", () => {
+    todoState.done = {};
+    writeTodo();
+    renderTodo();
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) renderTodo();
+  });
+
+  renderTodo();
 </script>
 
 <script>
